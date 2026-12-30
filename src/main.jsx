@@ -5,43 +5,104 @@ import '@fontsource/jetbrains-mono/400.css';
 import './style.css';
 
 const areas = [
-  { title: 'Web applications', type: '01 / WEB', stack: 'React · Next.js · TypeScript', description: 'Responsive web experiences, from polished interfaces to production-ready services.' },
-  { title: 'Mobile apps', type: '02 / MOBILE', stack: 'React Native · JavaScript', description: 'Cross-platform mobile applications with thoughtful interactions and native integrations.' },
-  { title: 'Backend systems', type: '03 / BACKEND', stack: 'Node.js · Python', description: 'Reliable APIs and backend services designed to support end-to-end products.' },
-  { title: 'AI features', type: '04 / AI', stack: 'AI integrations · Automation', description: 'Practical AI-powered features and automated workflows integrated into applications.' }
+  { title: 'Web applications', type: 'Web development', stack: 'React · Next.js · TypeScript', description: 'Responsive web experiences, from polished interfaces to production-ready services.' },
+  { title: 'Mobile apps', type: 'Mobile development', stack: 'React Native · JavaScript', description: 'Cross-platform mobile applications with thoughtful interactions and native integrations.' },
+  { title: 'Backend systems', type: 'Backend development', stack: 'Node.js · Python', description: 'Reliable APIs and backend services designed to support end-to-end products.' },
+  { title: 'AI features', type: 'AI integrations', stack: 'AI integrations · Automation', description: 'Practical AI-powered features and automated workflows integrated into applications.' }
 ];
 const email = 'work.prathamdeveloper@gmail.com';
-function Icon({ name, size = 20 }) {
-  const paths = {
-    sun: <><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></>,
-    moon: <path d="M20 15A8.5 8.5 0 0 1 9 4a8.5 8.5 0 1 0 11 11Z"/>,
-    arrow: <path d="M5 12h14m-6-6 6 6-6 6"/>,
-    diagonal: <path d="M6 18 18 6M8 6h10v10"/>,
-    left: <path d="m15 5-7 7 7 7"/>,
-    right: <path d="m9 5 7 7-7 7"/>
-  };
-  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
+const skills = ['React','Next.js','React Native','TypeScript','JavaScript','Python','Node.js'];
+const socials = [
+  ['LinkedIn', 'https://www.linkedin.com/in/pratham-makwana/'],
+  ['LeetCode', 'https://leetcode.com/u/Pratham-Makwana/']
+];
+function Arrow({ diagonal = false }) {
+  return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d={diagonal?'M6 18 18 6M8 6h10v10':'M5 12h14m-6-6 6 6-6 6'}/></svg>;
 }
-function Clock() {
+function AboutArrow() {
+  const path = <path d="M4 12L12 4M6 4h6v6" fill="none" stroke="currentColor" strokeWidth="1.4"/>;
+  return <span className="about-arrow" aria-hidden="true">
+    <svg className="about-arrow-current" viewBox="0 0 16 16" width="14" height="14" focusable="false">{path}</svg>
+    <svg className="about-arrow-next" viewBox="0 0 16 16" width="14" height="14" focusable="false">{path}</svg>
+  </span>;
+}
+const timeFormat = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+function OrbitClock({ dark }) {
   const [now, setNow] = useState(() => new Date());
-  useEffect(() => { const id = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(id); }, []);
-  const time = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(now);
-  const [h, m, s] = time.split(':').map(Number);
-  return <div className="clock">
-    <div className="clock-label"><span className="live-dot"/> LOCAL TIME <span> / IST</span></div>
-    <div className="clock-face" aria-hidden="true">
-      <svg viewBox="0 0 200 200">
-        {Array.from({length: 60}, (_, i) => <line key={i} x1="100" x2="100" y1={i % 5 === 0 ? 8 : 12} y2={i % 5 === 0 ? 22 : 17} transform={`rotate(${i * 6} 100 100)`} stroke="currentColor" strokeWidth={i % 5 === 0 ? 2 : 1}/>)}
-        <g stroke="currentColor" strokeLinecap="round">
-          <line x1="100" y1="105" x2="100" y2="53" strokeWidth="5" transform={`rotate(${(h % 12 + m / 60) * 30} 100 100)`}/>
-          <line x1="100" y1="109" x2="100" y2="33" strokeWidth="3" transform={`rotate(${(m + s / 60) * 6} 100 100)`}/>
-          <line x1="100" y1="115" x2="100" y2="25" stroke="#ff5610" strokeWidth="1.6" transform={`rotate(${s * 6} 100 100)`}/>
-          <circle cx="100" cy="100" r="4" fill="currentColor"/>
-        </g>
-      </svg>
+  const boxRef = useRef(null);
+  const canvasRef = useRef(null);
+  const [size, setSize] = useState({ w: 0, h: 0 });
+
+  useEffect(() => {
+    let timer;
+    const tick = () => {
+      setNow(new Date());
+      timer = setTimeout(tick, 1000 - (Date.now() % 1000));
+    };
+    timer = setTimeout(tick, 1000 - (Date.now() % 1000));
+    return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el) return;
+    const update = () => {
+      const r = el.getBoundingClientRect();
+      setSize({ w: r.width, h: r.height });
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    update();
+    return () => observer.disconnect();
+  }, []);
+
+  const [hour, minute, second] = timeFormat.format(now).split(':');
+  const sec = Number(second);
+  const cx = size.w / 2;
+  const cy = size.h / 2;
+  const radius = Math.max(0, Math.min(size.w, size.h) / 2 - 20);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || !size.w || !size.h) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(size.w * dpr);
+    canvas.height = Math.round(size.h * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, size.w, size.h);
+    ctx.strokeStyle = dark ? 'rgba(254, 243, 238, 0.16)' : 'rgba(26, 9, 2, 0.14)';
+    ctx.lineWidth = 1;
+    const rayOuter = Math.max(0, radius - 14);
+    for (let i = 0; i <= sec; i++) {
+      const angle = Math.PI + (sec - i) * (Math.PI / 30);
+      const cos = Math.cos(angle);
+      const sin = Math.sin(angle);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + rayOuter * cos, cy + rayOuter * sin);
+      ctx.stroke();
+    }
+  }, [size.w, size.h, sec, cx, cy, radius, dark]);
+
+  const chars = [hour[0], hour[1], '\u00A0', ':', '\u00A0', minute[0], minute[1]];
+
+  return <div ref={boxRef} className="orbit-clock" role="img" aria-label={`India time ${hour}:${minute}:${second}`} style={{ '--orbit-fs': '10px' }}>
+    <canvas ref={canvasRef} className="orbit-lines" aria-hidden="true"/>
+    <div className="orbit-center" aria-hidden="true">
+      {chars.map((ch, idx) => <span key={idx} className={'orbit-ch' + (ch === ':' ? ' is-colon' : '')}>
+        <span className="orbit-ch-in">{ch}</span>
+      </span>)}
     </div>
-    <div className="digital">{time.slice(0,5)}<small>:{time.slice(6)}</small></div>
-    <div className="location">Surat, Gujarat, India</div>
+    {radius > 0 && Array.from({ length: sec + 1 }, (_, i) => {
+      const angle = Math.PI + (sec - i) * (Math.PI / 30);
+      const x = cx + radius * Math.cos(angle);
+      const y = cy + radius * Math.sin(angle);
+      return <span key={i} className="orbit-sec" style={{
+        transform: `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0px) translate(-50%, -50%)`,
+        opacity: 1
+      }}>{String(i).padStart(2, '0')}</span>;
+    })}
   </div>;
 }
 // An original, projected point-cloud sculpture. Canvas keeps this effect lightweight.
@@ -95,65 +156,131 @@ function Sculpture() {
     onPointerMove={e => { const r=e.currentTarget.getBoundingClientRect(); pointer.current={x:(e.clientX-r.left)/r.width*2-1,y:(e.clientY-r.top)/r.height*2-1}; }}
     onPointerLeave={() => { pointer.current={x:0,y:0}; }}/>;
 }
+
+
+function currentPage() {
+  const path = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+  if (['work', 'about', 'contact'].includes(path)) return path;
+  const hash = window.location.hash.slice(1).toLowerCase();
+  return ['work', 'about', 'contact'].includes(hash) ? hash : 'work';
+}
 function App() {
-  const [dark, setDark] = useState(() => { try { return localStorage.getItem('portfolio-theme') === 'dark'; } catch { return false; } });
+  const [page, setPage] = useState(currentPage);
   const [active, setActive] = useState(0);
-  const [copied, setCopied] = useState(false); 
-  const [expanded, setExpanded] = useState(0);
+  const [dark, setDark] = useState(() => { try { return localStorage.getItem('portfolio-theme') === 'dark'; } catch { return false; } });
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    const onPopState = () => setPage(currentPage());
+    window.addEventListener('popstate', onPopState);
+    window.addEventListener('hashchange', onPopState);
+    return () => {
+      window.removeEventListener('popstate', onPopState);
+      window.removeEventListener('hashchange', onPopState);
+    };
+  }, []);
+  function navigate(e, targetPage) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    const nextPath = targetPage === 'work' ? '/' : '/' + targetPage;
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState({}, '', nextPath);
+    }
+    setPage(targetPage);
+  }
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     try { localStorage.setItem('portfolio-theme', dark ? 'dark' : 'light'); } catch {}
   }, [dark]);
-  useEffect(() => { if (!copied) return; const id=setTimeout(()=>setCopied(false), 2500); return ()=>clearTimeout(id); }, [copied]);
+  useEffect(() => { if (!copied) return; const id = setTimeout(()=>setCopied(false), 2500); return ()=>clearTimeout(id); }, [copied]);
   async function copyEmail() {
     try { await navigator.clipboard.writeText(email); setCopied(true); }
     catch { window.location.href = 'mailto:' + email; }
   }
   const change = n => setActive(i => (i+n+areas.length)%areas.length);
-  return <div className="frame">
-    <header className="header">
-      <a className="brand" href="#home"><span className="brand-mark">PM<span>.</span></span><span className="brand-name">Pratham Makwana</span></a>
-      <nav aria-label="Main navigation"><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
-      <button className="theme" onClick={()=>setDark(d=>!d)} aria-label={dark?'Switch to light theme':'Switch to dark theme'}><Icon name={dark?'moon':'sun'}/><span>{dark?'Dark':'Light'}</span></button>
-    </header>
-    <main>
-      <section className="hero" id="home">
-        <div className="intro-panel">
-          <div className="intro-top"><span>PORTFOLIO / 2026</span><span>✳</span></div>
-          <div className="intro-content">
-            <p className="eyebrow"><span className="line"/> SOFTWARE DEVELOPER</p>
-            <h1>Pratham<br/>Makwana<span className="period">.</span></h1>
-            <p className="intro-text">I build thoughtful web, mobile and backend experiences.</p>
-            <a href="#about" className="text-link">About me <Icon name="diagonal" size={16}/></a>
-          </div>
-          <Clock/>
+  return <main className="portfolio">
+    <section className="clock-panel" aria-label="Local clock">
+      <div className="clock-location">SURAT, INDIA <span> / IST</span></div>
+      <OrbitClock dark={dark}/>
+      <div className="clock-controls">
+        <button onClick={()=>setDark(d=>!d)} aria-pressed={dark}>INVERT COLOR</button>
+        <span>PM<span className="period">.</span> / PORTFOLIO</span>
+      </div>
+    </section>
+    <section className={'right-panel ' + (page === 'work' ? 'work-panel' : page === 'about' ? 'detail-panel about-panel' : 'detail-panel')}>
+      <header className="panel-header">
+        <nav aria-label="Portfolio navigation">
+          {['work','about','contact'].map(p=><a key={p} href={p==='work'?'/':'/'+p} draggable="false" onClick={e=>navigate(e,p)} aria-current={page===p?'page':undefined}>{p}</a>)}
+        </nav>
+        <a className="header-email" href={'mailto:'+email}>{email} <Arrow diagonal/></a>
+      </header>
+      {page === 'work' ? <>
+        <Sculpture/>
+        <div className="work-content" key={active}>
+          <span className="work-type">{areas[active].type}</span>
+          <h1>{areas[active].title}</h1>
+          <p>{areas[active].description}</p>
         </div>
-        <div className="art-panel">
-          <div className="art-top"><span>EXPLORER / {String(active+1).padStart(2,'0')}</span><span>PM ©</span></div>
-          <div className="orbit" aria-hidden="true"><div className="orbit-ring ring-one"/><div className="orbit-ring ring-two"/><div className="orbit-ring ring-three"/><span className="cross cross-one">+</span><span className="cross cross-two">+</span></div>
-          <Sculpture/>
-          <div className="dial" aria-label="Focus area dial">
-            {areas.map((a,i)=><button key={a.type} className={i===active?"dial-stop chosen":"dial-stop"} style={{"--angle": i*90 + "deg"}} onClick={()=>setActive(i)} aria-label={a.title} aria-pressed={i===active}>{String(i+1).padStart(2,"0")}</button>)}
+        <div className="work-controls">
+          <span className="work-index">{String(active+1).padStart(2,'0')} / {String(areas.length).padStart(2,'0')}</span>
+          <div className="work-buttons">
+            <button onClick={()=>change(-1)} aria-label="Previous focus area">←</button>
+            <div className="work-steps">{areas.map((a,i)=><button key={a.title} onClick={()=>setActive(i)} aria-label={a.title} aria-pressed={active===i}/>)}</div>
+            <button onClick={()=>change(1)} aria-label="Next focus area">→</button>
           </div>
-          <div className="art-bottom">
-            <div className="selection" key={active}><span className="mono">{areas[active].type}</span><h2>{areas[active].title}</h2></div>
-            <div className="arrows"><button onClick={()=>change(-1)} aria-label="Previous focus area"><Icon name="left"/></button><button onClick={()=>change(1)} aria-label="Next focus area"><Icon name="right"/></button></div>
-          </div>
-          <div className="steps" aria-label="Select focus area">{areas.map((a,i)=><button key={a.type} className={i===active?'active':''} onClick={()=>setActive(i)} aria-label={a.title} aria-pressed={i===active}/>)}</div>
         </div>
-      </section>
-      <section className="section work" id="work">
-        <div className="section-kicker">01 / WORK</div><h2>Areas of focus<span className="period">.</span></h2>
-        <div className="work-list">{areas.map((a,i)=><article className={active===i?'work-row selected':'work-row'} key={a.type}>
-          <button onClick={()=>{setActive(i); setExpanded(v=>v===i ? -1 : i);}} aria-expanded={expanded===i}><span className="mono">{String(i+1).padStart(2,'0')}</span><strong>{a.title}</strong><span className="row-icon">{expanded===i?'−':'+'}</span></button>
-          {expanded===i&&<div className="row-detail"><p>{a.description}</p><span className="mono">{a.stack}</span></div>}
-        </article>)}</div>
-      </section>
-      <section className="section about" id="about"><div className="section-kicker">02 / ABOUT</div><h2>Behind the work<span className="period">.</span></h2><p>I’m Pratham, a software developer working across React, Next.js, React Native and Node.js. I enjoy taking products from interface through backend, including native integrations, AI features and automated releases.</p><div className="tags">{['React','Next.js','React Native','TypeScript','JavaScript','Python','Node.js'].map(s=><span key={s}>{s}</span>)}</div></section>
-      <section className="section contact" id="contact"><div className="section-kicker">03 / CONTACT</div><h2>Let’s connect<span className="period">.</span></h2><a className="contact-email" href={'mailto:'+email}>{email} <Icon name="diagonal"/></a><button className="copy" onClick={copyEmail}>{copied?'Copied!':'Copy email'}</button><span className="sr-only" role="status">{copied?'Email copied':''}</span></section>
-    </main>
-    <footer><span>© Pratham Makwana</span><a href="#home">Back to top ↑</a></footer>
-  </div>;
+      </> : page === 'about' ? <div className="about-scroll" key="about">
+        <div className="about-row about-head">
+          <span aria-hidden="true"/>
+          <h1 className="about-title">A bit more<br/>about myself<span className="period">.</span></h1>
+        </div>
+        <div className="about-row">
+          <p className="about-label">Info</p>
+          <div className="about-copy">
+            <p>I’m Pratham Makwana, a software developer based in Surat, India.</p>
+            <p>I build web, mobile and backend applications with React, Next.js, React Native and Node.js — working across interfaces, native integrations, AI features and automated releases.</p>
+          </div>
+        </div>
+        <div className="about-row about-divider-row"><span aria-hidden="true"/><hr className="about-line"/></div>
+        <div className="about-row">
+          <p className="about-label">Focus</p>
+          <div className="about-exp">
+            {areas.map(a=><div className="about-exp-item" key={a.title}>
+              <span className="about-exp-year">{a.title}</span>
+              <span className="about-exp-co">{a.stack}</span>
+            </div>)}
+          </div>
+        </div>
+        <div className="about-row about-divider-row"><span aria-hidden="true"/><hr className="about-line"/></div>
+        <div className="about-row">
+          <p className="about-label">Capabilities</p>
+          <div className="about-list">
+            {skills.map(s=><span key={s}>{s}</span>)}
+          </div>
+        </div>
+        <div className="about-row about-divider-row"><span aria-hidden="true"/><hr className="about-line"/></div>
+        <div className="about-row">
+          <p className="about-label">Let’s talk</p>
+          <div className="about-links">
+            <a href={'mailto:'+email}><span>{email}</span><AboutArrow/></a>
+          </div>
+        </div>
+        <div className="about-row about-divider-row"><span aria-hidden="true"/><hr className="about-line"/></div>
+        <div className="about-row">
+          <p className="about-label">Social</p>
+          <div className="about-links">
+            {socials.map(([label, href])=><a key={label} href={href} target="_blank" rel="noopener noreferrer me"><span>{label}</span><AboutArrow/></a>)}
+          </div>
+        </div>
+      </div> : <div className="detail-content" key="contact">
+        <span className="detail-kicker">03 / CONTACT</span>
+        <h1>Let’s connect<span className="period">.</span></h1>
+        <p>For projects, collaborations or a quick hello.</p>
+        <a className="email-link" href={'mailto:'+email}>{email} <Arrow diagonal/></a>
+        <button className="copy-button" onClick={copyEmail}>{copied?'Copied!':'Copy email'}</button>
+        <span className="sr-only" role="status">{copied?'Email copied':''}</span>
+      </div>}
+    </section>
+  </main>;
 }
 createRoot(document.getElementById('root')).render(<App/>);
 
