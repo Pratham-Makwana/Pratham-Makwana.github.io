@@ -20,6 +20,30 @@
   --muted: #b5a9a3;
   --rule: rgba(254, 243, 238, 0.24);
 }
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition:
+    background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    fill 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    stroke 0.45s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.theme-transition,
+  html.theme-transition *,
+  html.theme-transition *::before,
+  html.theme-transition *::after {
+    transition: none !important;
+  }
+}
 *,
 *::before,
 *::after {
@@ -111,6 +135,11 @@ a:focus-visible {
 }
 .clock-controls button:hover {
   opacity: 0.72;
+}
+.clock-sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 .copy-button {
   border: 1px solid var(--ink);
@@ -356,8 +385,13 @@ a:focus-visible {
 .about-scroll {
   flex: 1 1 auto;
   overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   padding: clamp(32px, 5vw, 72px) clamp(20px, 2.2vw, 38px) 64px;
   animation: arrive 0.4s ease-out both;
+}
+.about-scroll::-webkit-scrollbar {
+  display: none;
 }
 .about-row {
   display: grid;

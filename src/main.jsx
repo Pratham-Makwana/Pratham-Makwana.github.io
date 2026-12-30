@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { flushSync } from 'react-dom';
 import '@fontsource-variable/inter';
 import '@fontsource/jetbrains-mono/400.css';
 import './style.css';
+import bgMusic from './assets/the-earth-prelude.m4a';
 
 const projects = [
   {
@@ -254,9 +256,42 @@ function App() {
   const [selectedProject, setSelectedProject] = useState(null);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [mobileClock, setMobileClock] = useState(false);
-  const [soundOn, setSoundOn] = useState(false);
+  const [soundOn, setSoundOn] = useState(true);
+  const audioRef = useRef(null);
   const [dark, setDark] = useState(() => { try { return localStorage.getItem('portfolio-theme') === 'dark'; } catch { return false; } });
   const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!soundOn) {
+      audioRef.current?.pause();
+      return;
+    }
+    if (!audioRef.current) {
+      const audio = new Audio(bgMusic);
+      audio.loop = true;
+      audio.volume = 0.35;
+      audioRef.current = audio;
+    }
+    const tryPlay = () => audioRef.current?.play().catch(() => {});
+    tryPlay();
+
+    const unlock = () => {
+      if (audioRef.current?.paused) tryPlay();
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
+    };
+    window.addEventListener('pointerdown', unlock, { once: true });
+    window.addEventListener('keydown', unlock, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
+    };
+  }, [soundOn]);
+  useEffect(() => () => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
+  }, []);
   useEffect(() => {
     const onPopState = () => {
       setPage(currentPage());
@@ -287,6 +322,28 @@ function App() {
     setMobileClock(false);
     setPage(targetPage);
   }
+  const themeTimerRef = useRef(null);
+  function toggleTheme() {
+    const nextDark = !dark;
+    const root = document.documentElement;
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (!document.startViewTransition || prefersReduced) {
+      root.classList.add('theme-transition');
+      setDark(nextDark);
+      clearTimeout(themeTimerRef.current);
+      themeTimerRef.current = window.setTimeout(() => root.classList.remove('theme-transition'), 500);
+      return;
+    }
+
+    document.startViewTransition(() => {
+      flushSync(() => {
+        setDark(nextDark);
+      });
+      root.dataset.theme = nextDark ? 'dark' : 'light';
+    });
+  }
+  useEffect(() => () => clearTimeout(themeTimerRef.current), []);
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     try { localStorage.setItem('portfolio-theme', dark ? 'dark' : 'light'); } catch {}
@@ -335,8 +392,13 @@ function App() {
         <OrbitClock dark={dark}/>
       </>}
       <div className="clock-controls">
-        <button onClick={()=>setDark(d=>!d)} aria-pressed={dark}>INVERT COLOR</button>
-        <span>PM<span className="period">.</span> / PORTFOLIO</span>
+        <button onClick={toggleTheme} aria-pressed={dark}>INVERT COLOR</button>
+        <button type="button" className="clock-sound" onClick={()=>setSoundOn(s=>!s)} aria-pressed={soundOn} aria-label={soundOn ? 'Mute sound' : 'Enable sound'}>
+          <span>SOUND</span>
+          <svg width="20" height="20" viewBox="7 7 11 11" fill="none" stroke="currentColor" strokeWidth="0.6" aria-hidden="true">
+            {soundOn ? <path d="M8.5 12.5Q9.8 9.5 11 12.5T13.5 12.5T16.5 12.5"/> : <path d="M8.5 12.5L16.5 12.5"/>}
+          </svg>
+        </button>
       </div>
       {activeProj && <button className="project-close mobile-project-close" onClick={()=>setSelectedProject(null)} aria-label="Close project details">×</button>}
     </section>
@@ -478,7 +540,7 @@ function App() {
                 <circle cx="10.5" cy="10.5" r="0.75" fill="currentColor"/>
               </svg>
             </button>
-            <button type="button" className="mobile-nav-square mobile-nav-invert" onClick={()=>setDark(d=>!d)} aria-pressed={dark} aria-label={dark ? 'Switch to light colours' : 'Switch to dark colours'}>
+            <button type="button" className="mobile-nav-square mobile-nav-invert" onClick={toggleTheme} aria-pressed={dark} aria-label={dark ? 'Switch to light colours' : 'Switch to dark colours'}>
               <svg className="mobile-nav-invert-icon" width="22" height="13.2" viewBox="0 0 25 15" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <defs><clipPath id="day-night-r1"><rect data-clip="true" x="-2" y="-14" width="29" height={dark ? 27.6 : 27}/></clipPath></defs>
                 <g clipPath="url(#day-night-r1)">
