@@ -4,14 +4,76 @@ import '@fontsource-variable/inter';
 import '@fontsource/jetbrains-mono/400.css';
 import './style.css';
 
-const areas = [
-  { title: 'Web applications', type: 'Web development', stack: 'React · Next.js · TypeScript', description: 'Responsive web experiences, from polished interfaces to production-ready services.' },
-  { title: 'Mobile apps', type: 'Mobile development', stack: 'React Native · JavaScript', description: 'Cross-platform mobile applications with thoughtful interactions and native integrations.' },
-  { title: 'Backend systems', type: 'Backend development', stack: 'Node.js · Python', description: 'Reliable APIs and backend services designed to support end-to-end products.' },
-  { title: 'AI features', type: 'AI integrations', stack: 'AI integrations · Automation', description: 'Practical AI-powered features and automated workflows integrated into applications.' }
+const projects = [
+  {
+    title: 'Recruiting Automation SaaS',
+    type: 'Web & Serverless',
+    year: '2025 — Present',
+    category: 'Web Application / AI Pipeline',
+    role: 'Software Engineer · La Net Team',
+    stack: 'React · Redux Toolkit · Node.js · Firebase · DeepSeek · Stripe',
+    description: 'Multi-tenant recruiting automation platform with a 7-step serverless LLM pipeline supporting 30–120+ leads per day per paid account.',
+    highlights: [
+      'Built 14 React feature modules (campaigns, inbox, CRM, subscriptions, admin) with Redux Toolkit, RTK Query, and Google OAuth.',
+      'Integrated 10 third-party APIs (OpenAI, DeepSeek, Apollo, Apify, Instantly, Stripe) with admin-editable Firestore prompts.',
+      'Eliminated cross-campaign query fan-out via precomputed webhook rollups (7–30 reads) and gated GitHub Actions CI/CD.'
+    ]
+  },
+  {
+    title: 'Event Mobile Apps',
+    type: 'Mobile Development',
+    year: '2025 — Present',
+    category: 'iOS & Android Apps',
+    role: 'Software Engineer · La Net Team',
+    stack: 'React Native · Firebase · Socket.IO · Fastlane · Native iOS SDK',
+    description: 'Cross-platform event apps published to Google Play and the App Store with facial-recognition check-in, live feeds, and badge printing.',
+    highlights: [
+      'Shipped attendee check-in/check-out, facial recognition, and live session workflows to Google Play and the App Store.',
+      'Implemented real-time feeds, comments, likes, and deep linking via Firebase and Socket.IO.',
+      'Built a native iOS SDK bridge for Epson ColorWorks CW-C4000 badge printing alongside AirPrint.'
+    ]
+  },
+  {
+    title: 'Karma Realtors',
+    type: 'Real Estate Marketplace',
+    year: '2025',
+    category: 'Mobile Application',
+    role: 'React Native Developer',
+    stack: 'React Native · TypeScript · TanStack Query · Axios · MMKV · Firebase',
+    description: 'iOS and Android real estate marketplace across 21 screen modules with Reels, 360° virtual tours, maps, and four role-based dashboards.',
+    highlights: [
+      'Built an Axios + MMKV networking layer with queued JWT rotation to prevent token-refresh race conditions across 401s.',
+      'Enabled OTA updates with Hot Updater, forced-update checks, universal deep linking, and FCM push notifications.',
+      'Automated Play Store and TestFlight releases via Fastlane and GitHub Actions.'
+    ]
+  },
+  {
+    title: 'AgriCare AI',
+    type: 'AI Mobile Platform',
+    year: '2025',
+    category: 'Mobile & GenAI',
+    role: 'React Native Developer',
+    stack: 'React Native · GenAI Image Analysis · OTP · Apple & Google Sign-In',
+    description: 'GenAI animal health platform that scores livestock health from photos, flags anomalies, and works offline with automatic sync.',
+    highlights: [
+      'Built GenAI photo analysis scoring animal health, flagging anomalies, and recommending actions.',
+      'Implemented OTP and Apple/Google Sign-In with offline validation and automatic uploads on reconnect.'
+    ]
+  }
 ];
 const email = 'work.prathamdeveloper@gmail.com';
-const skills = ['React','Next.js','React Native','TypeScript','JavaScript','Python','Node.js'];
+const skills = [
+  'TypeScript', 'JavaScript', 'Python', 'React.js', 'Next.js', 'React Native',
+  'Node.js', 'Express.js', 'FastAPI', 'Firebase', 'GCP / Pub/Sub', 'OpenAI & DeepSeek',
+  'Stripe', 'Docker / CI/CD'
+];
+const experiences = [
+  ['Jan 2025 — Present', 'Software Engineer · La Net Team Software Solutions Pvt. Ltd.']
+];
+const education = [
+  ['2023 — 2025', 'Master of Computer Applications (MCA) · Parul University'],
+  ['2020 — 2023', 'Bachelor of Computer Applications (BCA) · VNSGU, Surat']
+];
 const socials = [
   ['LinkedIn', 'https://www.linkedin.com/in/pratham-makwana/'],
   ['LeetCode', 'https://leetcode.com/u/Pratham-Makwana/']
@@ -109,18 +171,28 @@ function OrbitClock({ dark }) {
 function Sculpture() {
   const canvas = useRef(null);
   const pointer = useRef({ x: 0, y: 0 });
+  const target = useRef({ x: 0, y: 0 });
   useEffect(() => {
     const el = canvas.current;
     const ctx = el.getContext('2d');
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let frame, width = 0, height = 0;
+    let frame, width = 0, height = 0, nextW = 0, nextH = 0;
     const resize = () => {
       const rect = el.getBoundingClientRect();
-      width = rect.width; height = rect.height;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      el.width = width * dpr; el.height = height * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      nextW = rect.width;
+      nextH = rect.height;
     };
+    const onMove = e => {
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      target.current = {
+        x: Math.max(-1, Math.min(1, (e.clientX - r.left) / r.width * 2 - 1)),
+        y: Math.max(-1, Math.min(1, (e.clientY - r.top) / r.height * 2 - 1))
+      };
+    };
+    const onLeave = () => { target.current = { x: 0, y: 0 }; };
+    window.addEventListener('pointermove', onMove, { passive: true });
+    document.addEventListener('mouseleave', onLeave);
     const observer = new ResizeObserver(resize);
     observer.observe(el); resize();
     const points = [];
@@ -131,12 +203,21 @@ function Sculpture() {
     }
     let start = performance.now();
     function draw(t) {
-      if (!width || !height) { frame = requestAnimationFrame(draw); return; }
+      if (!nextW || !nextH) { frame = requestAnimationFrame(draw); return; }
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const pw = Math.round(nextW * dpr), ph = Math.round(nextH * dpr);
+      if (el.width !== pw || el.height !== ph) {
+        el.width = pw; el.height = ph;
+      }
+      width = nextW; height = nextH;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
+      pointer.current.x += (target.current.x - pointer.current.x) * 0.08;
+      pointer.current.y += (target.current.y - pointer.current.y) * 0.08;
       const elapsed = reduced.matches ? 0 : (t - start) / 1000;
-      const a = .75 + Math.sin(elapsed * .32) * .17 + pointer.current.y * .22;
-      const b = -.48 + Math.sin(elapsed * .24) * .24 + pointer.current.x * .24;
-      const scale = Math.min(width / 4.5, height / 3.7);
+      const a = .75 + Math.sin(elapsed * .32) * .17 + pointer.current.y * .28;
+      const b = -.48 + Math.sin(elapsed * .24) * .24 + pointer.current.x * .32;
+      const scale = Math.min(width / 4.5, height / 4.2);
       const projected = points.map(([x,y,z]) => {
         const yy = y*Math.cos(a)-z*Math.sin(a), zz = y*Math.sin(a)+z*Math.cos(a);
         const xx = x*Math.cos(b)+zz*Math.sin(b), z2 = -x*Math.sin(b)+zz*Math.cos(b);
@@ -150,11 +231,14 @@ function Sculpture() {
       frame = requestAnimationFrame(draw);
     }
     frame = requestAnimationFrame(draw);
-    return () => { cancelAnimationFrame(frame); observer.disconnect(); };
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener('pointermove', onMove);
+      document.removeEventListener('mouseleave', onLeave);
+    };
   }, []);
-  return <canvas ref={canvas} className="sculpture" aria-label="Animated abstract orbital sculpture" role="img"
-    onPointerMove={e => { const r=e.currentTarget.getBoundingClientRect(); pointer.current={x:(e.clientX-r.left)/r.width*2-1,y:(e.clientY-r.top)/r.height*2-1}; }}
-    onPointerLeave={() => { pointer.current={x:0,y:0}; }}/>;
+  return <canvas ref={canvas} className="sculpture" aria-label="Animated abstract orbital sculpture" role="img"/>;
 }
 
 
@@ -167,10 +251,17 @@ function currentPage() {
 function App() {
   const [page, setPage] = useState(currentPage);
   const [active, setActive] = useState(0);
+  const [selectedProject, setSelectedProject] = useState(null);
+  const [mobileMenu, setMobileMenu] = useState(false);
+  const [mobileClock, setMobileClock] = useState(false);
+  const [soundOn, setSoundOn] = useState(false);
   const [dark, setDark] = useState(() => { try { return localStorage.getItem('portfolio-theme') === 'dark'; } catch { return false; } });
   const [copied, setCopied] = useState(false);
   useEffect(() => {
-    const onPopState = () => setPage(currentPage());
+    const onPopState = () => {
+      setPage(currentPage());
+      setSelectedProject(null);
+    };
     window.addEventListener('popstate', onPopState);
     window.addEventListener('hashchange', onPopState);
     return () => {
@@ -178,6 +269,12 @@ function App() {
       window.removeEventListener('hashchange', onPopState);
     };
   }, []);
+  useEffect(() => {
+    if (selectedProject === null) return;
+    const onKey = e => { if (e.key === 'Escape') setSelectedProject(null); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selectedProject]);
   function navigate(e, targetPage) {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
@@ -185,6 +282,9 @@ function App() {
     if (window.location.pathname !== nextPath) {
       window.history.pushState({}, '', nextPath);
     }
+    setSelectedProject(null);
+    setMobileMenu(false);
+    setMobileClock(false);
     setPage(targetPage);
   }
   useEffect(() => {
@@ -196,39 +296,86 @@ function App() {
     try { await navigator.clipboard.writeText(email); setCopied(true); }
     catch { window.location.href = 'mailto:' + email; }
   }
-  const change = n => setActive(i => (i+n+areas.length)%areas.length);
+  const change = n => setActive(i => (i+n+projects.length)%projects.length);
+  const activeProj = selectedProject !== null && page === 'work' ? projects[selectedProject] : null;
   return <main className="portfolio">
-    <section className="clock-panel" aria-label="Local clock">
-      <div className="clock-location">SURAT, INDIA <span> / IST</span></div>
-      <OrbitClock dark={dark}/>
+    <section className={'clock-panel' + (activeProj ? ' is-project' : '')} aria-label={activeProj ? activeProj.title + ' details' : 'Local clock'}>
+      {activeProj ? <div className="project-detail-scroll" key={activeProj.title}>
+        <h1 className="mobile-project-title">{activeProj.title}</h1>
+        <div className="about-row">
+          <p className="about-label">Info</p>
+          <div className="about-copy"><p>{activeProj.description}</p></div>
+        </div>
+        <div className="about-row about-divider-row"><span aria-hidden="true"/><hr className="about-line"/></div>
+        <div className="about-row">
+          <p className="about-label">Category</p>
+          <div className="about-copy"><p>{activeProj.category}</p></div>
+        </div>
+        <div className="about-row about-divider-row"><span aria-hidden="true"/><hr className="about-line"/></div>
+        <div className="about-row">
+          <p className="about-label">Role</p>
+          <div className="about-copy"><p>{activeProj.role}</p></div>
+        </div>
+        <div className="about-row about-divider-row"><span aria-hidden="true"/><hr className="about-line"/></div>
+        <div className="about-row">
+          <p className="about-label">Stack</p>
+          <div className="about-copy"><p>{activeProj.stack}</p></div>
+        </div>
+        <div className="about-row about-divider-row"><span aria-hidden="true"/><hr className="about-line"/></div>
+        <div className="about-row">
+          <p className="about-label">Key deliverables</p>
+          <div className="about-copy">
+            <ul className="project-deliverables">
+              {activeProj.highlights.map((item, idx) => <li key={idx}>{item}</li>)}
+            </ul>
+          </div>
+        </div>
+      </div> : <>
+        <div className="clock-location">SURAT, INDIA <span> / IST</span></div>
+        <OrbitClock dark={dark}/>
+      </>}
       <div className="clock-controls">
         <button onClick={()=>setDark(d=>!d)} aria-pressed={dark}>INVERT COLOR</button>
         <span>PM<span className="period">.</span> / PORTFOLIO</span>
       </div>
+      {activeProj && <button className="project-close mobile-project-close" onClick={()=>setSelectedProject(null)} aria-label="Close project details">×</button>}
     </section>
     <section className={'right-panel ' + (page === 'work' ? 'work-panel' : page === 'about' ? 'detail-panel about-panel' : 'detail-panel')}>
       <header className="panel-header">
         <nav aria-label="Portfolio navigation">
           {['work','about','contact'].map(p=><a key={p} href={p==='work'?'/':'/'+p} draggable="false" onClick={e=>navigate(e,p)} aria-current={page===p?'page':undefined}>{p}</a>)}
         </nav>
-        <a className="header-email" href={'mailto:'+email}>{email} <Arrow diagonal/></a>
+        <a className="header-email" href={'mailto:'+email}><span>{email}</span><AboutArrow/></a>
       </header>
-      {page === 'work' ? <>
+      {mobileClock && <div className="mobile-clock-screen" role="dialog" aria-label="Local clock">
+        <div className="clock-location">SURAT, INDIA <span> / IST</span></div>
+        <div className="mobile-clock-face"><OrbitClock dark={dark}/></div>
+      </div>}
+      {page === 'work' ? (activeProj ? <div className="project-showcase" key={activeProj.title}>
+        <Sculpture/>
+        <div className="work-content project-showcase-title">
+          <span className="work-type">{activeProj.type}</span>
+          <h1>{activeProj.title}</h1>
+          <p className="mobile-only-desc">{activeProj.description}</p>
+        </div>
+        <button className="project-close" onClick={()=>setSelectedProject(null)} aria-label="Close project details">×</button>
+      </div> : <>
         <Sculpture/>
         <div className="work-content" key={active}>
-          <span className="work-type">{areas[active].type}</span>
-          <h1>{areas[active].title}</h1>
-          <p>{areas[active].description}</p>
+          <span className="work-type">{projects[active].type}</span>
+          <h1><button className="work-title-btn" onClick={()=>setSelectedProject(active)}>{projects[active].title}</button></h1>
+          <p>{projects[active].description}</p>
+          <button className="work-open" onClick={()=>setSelectedProject(active)}><span>View project</span><AboutArrow/></button>
         </div>
         <div className="work-controls">
-          <span className="work-index">{String(active+1).padStart(2,'0')} / {String(areas.length).padStart(2,'0')}</span>
+          <span className="work-index">{String(active+1).padStart(2,'0')} / {String(projects.length).padStart(2,'0')}</span>
           <div className="work-buttons">
-            <button onClick={()=>change(-1)} aria-label="Previous focus area">←</button>
-            <div className="work-steps">{areas.map((a,i)=><button key={a.title} onClick={()=>setActive(i)} aria-label={a.title} aria-pressed={active===i}/>)}</div>
-            <button onClick={()=>change(1)} aria-label="Next focus area">→</button>
+            <button onClick={()=>change(-1)} aria-label="Previous project">←</button>
+            <div className="work-steps">{projects.map((p,i)=><button key={p.title} onClick={()=>setActive(i)} aria-label={p.title} aria-pressed={active===i}/>)}</div>
+            <button onClick={()=>change(1)} aria-label="Next project">→</button>
           </div>
         </div>
-      </> : page === 'about' ? <div className="about-scroll" key="about">
+      </>) : page === 'about' ? <div className="about-scroll" key="about">
         <div className="about-row about-head">
           <span aria-hidden="true"/>
           <h1 className="about-title">A bit more<br/>about myself<span className="period">.</span></h1>
@@ -236,17 +383,27 @@ function App() {
         <div className="about-row">
           <p className="about-label">Info</p>
           <div className="about-copy">
-            <p>I’m Pratham Makwana, a software developer based in Surat, India.</p>
-            <p>I build web, mobile and backend applications with React, Next.js, React Native and Node.js — working across interfaces, native integrations, AI features and automated releases.</p>
+            <p>I’m Pratham Makwana, a Software Engineer based in Surat, India.</p>
+            <p>I ship AI-powered products across web, mobile, and backend — from multi-stage LLM pipelines and multi-tenant SaaS to React Native apps published on Google Play and the App Store.</p>
           </div>
         </div>
         <div className="about-row about-divider-row"><span aria-hidden="true"/><hr className="about-line"/></div>
         <div className="about-row">
-          <p className="about-label">Focus</p>
+          <p className="about-label">Experience</p>
           <div className="about-exp">
-            {areas.map(a=><div className="about-exp-item" key={a.title}>
-              <span className="about-exp-year">{a.title}</span>
-              <span className="about-exp-co">{a.stack}</span>
+            {experiences.map(([year, role])=><div className="about-exp-item" key={year}>
+              <span className="about-exp-year">{year}</span>
+              <span className="about-exp-co">{role}</span>
+            </div>)}
+          </div>
+        </div>
+        <div className="about-row about-divider-row"><span aria-hidden="true"/><hr className="about-line"/></div>
+        <div className="about-row">
+          <p className="about-label">Projects</p>
+          <div className="about-exp">
+            {projects.map((p,i)=><div className="about-exp-item" key={p.title}>
+              <button className="about-project-link" onClick={()=>{ setPage('work'); setActive(i); setSelectedProject(i); window.history.pushState({}, '', '/'); }}>{p.title}</button>
+              <span className="about-exp-co">{p.type} · {p.year}</span>
             </div>)}
           </div>
         </div>
@@ -255,6 +412,16 @@ function App() {
           <p className="about-label">Capabilities</p>
           <div className="about-list">
             {skills.map(s=><span key={s}>{s}</span>)}
+          </div>
+        </div>
+        <div className="about-row about-divider-row"><span aria-hidden="true"/><hr className="about-line"/></div>
+        <div className="about-row">
+          <p className="about-label">Education</p>
+          <div className="about-exp">
+            {education.map(([year, deg])=><div className="about-exp-item" key={year}>
+              <span className="about-exp-year">{year}</span>
+              <span className="about-exp-co">{deg}</span>
+            </div>)}
           </div>
         </div>
         <div className="about-row about-divider-row"><span aria-hidden="true"/><hr className="about-line"/></div>
@@ -280,6 +447,88 @@ function App() {
         <span className="sr-only" role="status">{copied?'Email copied':''}</span>
       </div>}
     </section>
+    {mobileMenu && <div className="mobile-nav-veil" onClick={()=>setMobileMenu(false)} aria-hidden="true"/>}
+    <nav className={'mobile-nav' + (mobileMenu ? ' is-open' : '')} aria-label="Mobile navigation">
+      <div className="mobile-nav-card">
+        {mobileMenu && <div className="mobile-nav-sheet">
+          <ul className="mobile-nav-list">
+            {['work','about','contact'].map(p=><li key={p}>
+              <a className="mobile-nav-item" href={p==='work'?'/':'/'+p} draggable="false" onClick={e=>navigate(e,p)} aria-current={!mobileClock && page===p?'page':undefined}>
+                {p[0].toUpperCase()+p.slice(1)}
+              </a>
+            </li>)}
+          </ul>
+          <p className="mobile-nav-talk">LET’S TALK</p>
+          <a className="mobile-nav-email" href={'mailto:'+email}><span>{email}</span><AboutArrow/></a>
+          <div className="mobile-nav-rule"/>
+        </div>}
+        <div className="mobile-nav-bar">
+          <button className="mobile-nav-toggle" onClick={()=>setMobileMenu(m=>!m)} aria-expanded={mobileMenu} aria-label="Toggle navigation menu">
+            <svg className="mobile-nav-menu-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              {[2,8,14].map(y=>[2,8,14].map(x=><circle key={`${x}-${y}`} cx={x} cy={y} r="1.3"/>))}
+            </svg>
+            <span className="mobile-nav-label">{mobileClock ? 'CLOCK' : page.toUpperCase()}</span>
+          </button>
+          <div className="mobile-nav-squares">
+            <button type="button" className="mobile-nav-square" onClick={()=>{ setMobileClock(true); setMobileMenu(false); }} aria-label="Clock" aria-current={mobileClock ? 'page' : undefined}>
+              <svg className="mobile-nav-clock-icon" width="21" height="21" viewBox="0 0 21 21" fill="none" aria-hidden="true">
+                <circle cx="10.5" cy="10.5" r="10" stroke="currentColor"/>
+                <path d="M10.5 10.5V3.43" stroke="currentColor" transform="rotate(276 10.5 10.5)"/>
+                <path d="M10.5 10.5V4.5" stroke="var(--accent)" transform="rotate(83 10.5 10.5)"/>
+                <circle cx="10.5" cy="10.5" r="0.75" fill="currentColor"/>
+              </svg>
+            </button>
+            <button type="button" className="mobile-nav-square mobile-nav-invert" onClick={()=>setDark(d=>!d)} aria-pressed={dark} aria-label={dark ? 'Switch to light colours' : 'Switch to dark colours'}>
+              <svg className="mobile-nav-invert-icon" width="22" height="13.2" viewBox="0 0 25 15" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <defs><clipPath id="day-night-r1"><rect data-clip="true" x="-2" y="-14" width="29" height={dark ? 27.6 : 27}/></clipPath></defs>
+                <g clipPath="url(#day-night-r1)">
+                  <g style={{
+                    transform: dark ? 'translateY(4.6px)' : 'translateY(0)',
+                    opacity: dark ? 0 : 1,
+                    transition: 'transform .42s cubic-bezier(.22,1,.36,1), opacity .28s ease'
+                  }}>
+                    <path data-disc="true" vectorEffect="non-scaling-stroke" d="M8.9 13A3.6 3.6 0 0 1 16.1 13"/>
+                    <path data-ray="true" vectorEffect="non-scaling-stroke" d="M7.48 13.89L4.33 14.44" style={{ opacity: 0 }}/>
+                    <path data-ray="true" vectorEffect="non-scaling-stroke" d="M7.57 11.68L2.74 10.39" style={{ opacity: 0.833333 }}/>
+                    <path data-ray="true" vectorEffect="non-scaling-stroke" d="M8.59 9.72L6.14 7.66" style={{ opacity: 0.55 }}/>
+                    <path data-ray="true" vectorEffect="non-scaling-stroke" d="M10.34 8.38L8.23 3.85" style={{ opacity: 1 }}/>
+                    <path data-ray="true" vectorEffect="non-scaling-stroke" d="M12.50 7.90L12.50 4.70" style={{ opacity: 0.55 }}/>
+                    <path data-ray="true" vectorEffect="non-scaling-stroke" d="M14.66 8.38L16.77 3.85" style={{ opacity: 1 }}/>
+                    <path data-ray="true" vectorEffect="non-scaling-stroke" d="M16.41 9.72L18.86 7.66" style={{ opacity: 0.55 }}/>
+                    <path data-ray="true" vectorEffect="non-scaling-stroke" d="M17.43 11.68L22.26 10.39" style={{ opacity: 0.833333 }}/>
+                  </g>
+                  <path data-moon="true" d="M9.95 1.24A6 6 0 1 0 16.43 8.61A5 5 0 0 1 9.95 1.24Z" vectorEffect="non-scaling-stroke" style={{
+                    transformBox: 'view-box', transformOrigin: '10.6px 7.2px',
+                    transform: dark ? 'translate(1.2px, -0.8px) rotate(0deg) scale(1.17)' : 'translate(1.2px, 14.2px) rotate(0deg) scale(1.17)',
+                    opacity: dark ? 1 : 0, transition: 'transform .48s cubic-bezier(.22,1,.36,1), opacity .32s ease'
+                  }}/>
+                </g>
+                <g data-star="true" style={{
+                  transformBox: 'fill-box', transformOrigin: 'center center',
+                  opacity: dark ? 1 : 0, transform: 'scale(1)',
+                  transition: dark ? 'opacity .3s ease .14s' : 'opacity .2s ease'
+                }}>
+                  <path d="M18.4 -1.7999999999999998Q18.817999999999998 -0.31799999999999995 20.299999999999997 0.1Q18.817999999999998 0.518 18.4 2Q17.982 0.518 16.5 0.1Q17.982 -0.31799999999999995 18.4 -1.7999999999999998Z" vectorEffect="non-scaling-stroke"/>
+                </g>
+                <g data-star="true" style={{
+                  transformBox: 'fill-box', transformOrigin: 'center center',
+                  opacity: dark ? 1 : 0, transform: 'scale(1)',
+                  transition: dark ? 'opacity .3s ease .2s' : 'opacity .2s ease'
+                }}>
+                  <path d="M15.2 2.93Q15.4794 3.9206000000000003 16.47 4.2Q15.4794 4.4794 15.2 5.470000000000001Q14.920599999999999 4.4794 13.93 4.2Q14.920599999999999 3.9206000000000003 15.2 2.93Z" vectorEffect="non-scaling-stroke"/>
+                </g>
+                <path data-horizon="true" d="M1 13H24" vectorEffect="non-scaling-stroke" style={{ opacity: dark ? 0 : 1, transition: 'opacity .3s ease' }}/>
+              </svg>
+            </button>
+            <button type="button" className="mobile-nav-square mobile-nav-sound" onClick={()=>setSoundOn(s=>!s)} aria-pressed={soundOn} aria-label={soundOn ? 'Mute sound' : 'Enable sound'}>
+              <svg width="20" height="20" viewBox="7 7 11 11" fill="none" stroke="currentColor" strokeWidth="0.6" aria-hidden="true">
+                {soundOn ? <path d="M8.5 12.5Q9.8 9.5 11 12.5T13.5 12.5T16.5 12.5"/> : <path d="M8.5 12.5L16.5 12.5"/>}
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </nav>
   </main>;
 }
 createRoot(document.getElementById('root')).render(<App/>);
