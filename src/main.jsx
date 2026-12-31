@@ -5,6 +5,63 @@ import '@fontsource-variable/inter';
 import '@fontsource/jetbrains-mono/400.css';
 import './style.css';
 import bgMusic from './assets/the-earth-prelude.m4a';
+import atomicHabitsCover from './assets/books/atomic-habits.jpg';
+import masteryCover from './assets/books/mastery.jpg';
+import coverLinks from './coverLinks.json';
+
+const books = [
+  { title: 'Atomic Habits', author: 'James Clear', cover: atomicHabitsCover },
+  { title: 'Mastery', author: 'Robert Greene', cover: masteryCover }
+];
+
+const coverArtModules = import.meta.glob('./assets/**/*.{webp,jpg,jpeg,png}', { eager: true, import: 'default' });
+const coverArtsByArtist = {};
+function cleanReleaseTitle(file) {
+  return file
+    .replace(/\.(webp|jpg|jpeg|png)$/i, '')
+    .replace(/\.(jpg|jpeg|png)$/i, '')
+    .replace(/^(AZR|DL91)\d+[-_]+/i, '')
+    .replace(/[-_](11zon|scaled|final|artwork|cover|art|png|jpg|single|ep)$/gi, '')
+    .replace(/[-_](11zon|scaled|final|artwork|cover|art|png|jpg)$/gi, '')
+    .replace(/-\d{4}$/, '')
+    .replace(/[_-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+Object.entries(coverArtModules)
+  .sort(([a], [b]) => a.localeCompare(b))
+  .forEach(([path, src]) => {
+    if (path.includes('/books/')) return;
+    const parts = path.split('/');
+    const artist = parts[parts.length - 2] || 'music';
+    const file = parts[parts.length - 1];
+    const artistLabel = artist.replace(/-/g, ' ');
+    const title = cleanReleaseTitle(file);
+    const query = `${artistLabel} ${title}`.trim();
+    const appleUrl = coverLinks[`${artist}/${file}`] || `https://music.apple.com/in/search?term=${encodeURIComponent(query)}`;
+    const spotifyUrl = `https://open.spotify.com/search/${encodeURIComponent(query)}`;
+    const youtubeUrl = `https://music.youtube.com/search?q=${encodeURIComponent(query)}`;
+    (coverArtsByArtist[artist] ||= []).push({
+      src,
+      alt: `${artistLabel} - ${title}`,
+      label: `${artistLabel} · ${title}`,
+      spotifyUrl,
+      youtubeUrl,
+      appleUrl
+    });
+  });
+const artistBuckets = Object.values(coverArtsByArtist);
+const coverArts = [];
+const maxBucket = Math.max(0, ...artistBuckets.map((b) => b.length));
+for (let i = 0; i < maxBucket; i++) {
+  for (const bucket of artistBuckets) {
+    if (bucket[i]) coverArts.push(bucket[i]);
+  }
+}
+const coverArtRows = [[], [], []];
+coverArts.forEach((art, idx) => {
+  coverArtRows[idx % 3].push(art);
+});
 
 const projects = [
   {
@@ -82,6 +139,55 @@ const socials = [
 ];
 function Arrow({ diagonal = false }) {
   return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d={diagonal?'M6 18 18 6M8 6h10v10':'M5 12h14m-6-6 6 6-6 6'}/></svg>;
+}
+function CoverArtMarquee() {
+  const [selectedArt, setSelectedArt] = useState(null);
+  return (
+    <div className="cover-marquee" aria-label="Music cover art gallery">
+      <div className="cover-marquee-tracks">
+        {coverArtRows.map((row, rowIdx) => (
+          <div
+            className="cover-marquee-row"
+            key={rowIdx}
+            style={{ '--marquee-duration': `${58 + rowIdx * 7}s` }}
+          >
+            <div className="cover-marquee-track">
+              {[...row, ...row].map((art, i) => (
+                <button
+                  type="button"
+                  className="cover-art-card"
+                  key={`${rowIdx}-${i}`}
+                  onClick={() => setSelectedArt(art)}
+                  aria-label={i < row.length ? `Open ${art.alt}` : undefined}
+                  aria-hidden={i >= row.length || undefined}
+                  tabIndex={i >= row.length ? -1 : undefined}
+                >
+                  <img
+                    src={art.src}
+                    alt={i < row.length ? art.alt : ''}
+                    loading="eager"
+                    decoding="async"
+                    draggable="false"
+                  />
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      {selectedArt && (
+        <div className="music-listen-bar" role="region" aria-label="Listen on platform">
+          <span className="music-listen-title">{selectedArt.label}</span>
+          <div className="music-listen-links">
+            <a href={selectedArt.spotifyUrl} target="_blank" rel="noopener noreferrer">Spotify</a>
+            <a href={selectedArt.youtubeUrl} target="_blank" rel="noopener noreferrer">YT Music</a>
+            <a href={selectedArt.appleUrl} target="_blank" rel="noopener noreferrer">Apple Music</a>
+            <button type="button" className="music-listen-close" onClick={() => setSelectedArt(null)} aria-label="Close">×</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
 function AboutArrow() {
   const path = <path d="M4 12L12 4M6 4h6v6" fill="none" stroke="currentColor" strokeWidth="1.4"/>;
@@ -256,6 +362,7 @@ function App() {
   const [selectedProject, setSelectedProject] = useState(null);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [mobileClock, setMobileClock] = useState(false);
+  const [aboutTab, setAboutTab] = useState('music');
   const [soundOn, setSoundOn] = useState(true);
   const audioRef = useRef(null);
   const [dark, setDark] = useState(() => { try { return localStorage.getItem('portfolio-theme') === 'dark'; } catch { return false; } });
@@ -356,7 +463,7 @@ function App() {
   const change = n => setActive(i => (i+n+projects.length)%projects.length);
   const activeProj = selectedProject !== null && page === 'work' ? projects[selectedProject] : null;
   return <main className="portfolio">
-    <section className={'clock-panel' + (activeProj ? ' is-project' : '')} aria-label={activeProj ? activeProj.title + ' details' : 'Local clock'}>
+    <section className={'clock-panel' + (activeProj ? ' is-project' : page === 'about' ? ' is-about' : '')} aria-label={activeProj ? activeProj.title + ' details' : page === 'about' ? 'Seedhe Maut cover art gallery' : 'Local clock'}>
       {activeProj ? <div className="project-detail-scroll" key={activeProj.title}>
         <h1 className="mobile-project-title">{activeProj.title}</h1>
         <div className="about-row">
@@ -387,7 +494,42 @@ function App() {
             </ul>
           </div>
         </div>
-      </div> : <>
+      </div> : page === 'about' ? <>
+        <header className="panel-header left-panel-header">
+          <nav aria-label="Music and book tabs">
+            {['music', 'book'].map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                className="left-tab-btn"
+                onClick={() => setAboutTab(tab)}
+                aria-current={aboutTab === tab ? 'page' : undefined}
+              >
+                {tab}
+              </button>
+            ))}
+          </nav>
+        </header>
+        {aboutTab === 'music' ? (
+          <CoverArtMarquee />
+        ) : (
+          <div className="book-panel-body" key="book">
+            <div className="book-grid">
+              {books.map((book) => (
+                <div className="book-card" key={book.title}>
+                  <div className="book-cover">
+                    <img src={book.cover} alt={`${book.title} by ${book.author}`} draggable="false" />
+                  </div>
+                  <div className="book-meta">
+                    <p className="book-title">{book.title}</p>
+                    <p className="book-author">{book.author}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </> : <>
         <div className="clock-location">SURAT, INDIA <span> / IST</span></div>
         <OrbitClock dark={dark}/>
       </>}

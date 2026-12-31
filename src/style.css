@@ -715,6 +715,204 @@ a:focus-visible {
     opacity: 0.72;
   }
 }
+@keyframes cover-marquee-rtl {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.clock-panel.is-about {
+  padding: 0;
+  height: calc(100dvh - 20px);
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+}
+.left-panel-header {
+  position: relative;
+  flex: 0 0 auto;
+}
+.left-tab-btn {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-transform: uppercase;
+  opacity: 0.55;
+  transition: opacity 0.2s ease;
+  white-space: nowrap;
+}
+.left-tab-btn:hover,
+.left-tab-btn[aria-current="page"] {
+  opacity: 1;
+}
+.cover-marquee {
+  width: 100%;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  overflow: hidden;
+  padding: 12px 0 64px;
+  animation: arrive 0.45s ease-out both;
+}
+.cover-marquee-tracks {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.15vw, 16px);
+  width: 100%;
+}
+.cover-marquee-row {
+  width: 100%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
+}
+.cover-marquee-track {
+  display: flex;
+  gap: clamp(10px, 1.15vw, 16px);
+  padding-right: clamp(10px, 1.15vw, 16px);
+  width: max-content;
+  animation: cover-marquee-rtl var(--marquee-duration, 38s) linear infinite;
+  will-change: transform;
+}
+.cover-marquee-row:hover .cover-marquee-track {
+  animation-play-state: paused;
+}
+.cover-art-card {
+  flex: 0 0 auto;
+  width: clamp(104px, 10.5vw, 168px);
+  aspect-ratio: 1 / 1;
+  border: 0;
+  padding: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--gutter);
+}
+.cover-art-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+}
+.music-listen-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  width: calc(100% - 64px);
+  padding: 10px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  font-family: var(--mono);
+  font-size: clamp(10px, 0.8vw, 12px);
+  text-transform: uppercase;
+  animation: arrive 0.25s ease-out both;
+}
+.music-listen-title {
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 240px;
+}
+.music-listen-links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.music-listen-links a {
+  color: var(--ink);
+  opacity: 0.72;
+  transition: opacity 0.2s ease;
+}
+.music-listen-links a:hover {
+  opacity: 1;
+}
+.music-listen-close {
+  border: 0;
+  background: transparent;
+  padding: 0 2px;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--muted);
+}
+.music-listen-close:hover {
+  color: var(--ink);
+}
+.book-panel-body {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 12px 32px 64px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  animation: arrive 0.4s ease-out both;
+}
+.book-panel-body::-webkit-scrollbar {
+  display: none;
+}
+.book-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+}
+.book-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.book-cover {
+  width: clamp(104px, 9.5vw, 150px);
+  aspect-ratio: 2 / 3;
+  border-radius: 10px;
+  overflow: hidden;
+  flex: 0 0 auto;
+  background: var(--gutter);
+}
+.book-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+}
+.book-meta {
+  min-width: 0;
+}
+.book-title {
+  margin: 0;
+  font-size: clamp(18px, 1.4vw, 24px);
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.book-author {
+  margin: 6px 0 0;
+  font-family: var(--mono);
+  font-size: clamp(11px, 0.85vw, 14px);
+  color: var(--muted);
+}
 .mobile-nav,
 .mobile-nav-veil,
 .mobile-clock-screen,
@@ -939,7 +1137,7 @@ a:focus-visible {
   .about-row + .about-divider-row, .about-divider-row + .about-row { margin-top: 28px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *,
+  *:not(.cover-marquee-track),
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
