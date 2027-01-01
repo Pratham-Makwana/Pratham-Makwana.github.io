@@ -453,6 +453,8 @@ function App() {
   useEffect(() => () => clearTimeout(themeTimerRef.current), []);
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', dark ? '#201f1e' : '#fff9f7');
     try { localStorage.setItem('portfolio-theme', dark ? 'dark' : 'light'); } catch {}
   }, [dark]);
   useEffect(() => { if (!copied) return; const id = setTimeout(()=>setCopied(false), 2500); return ()=>clearTimeout(id); }, [copied]);

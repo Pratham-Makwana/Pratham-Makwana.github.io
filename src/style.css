@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   font-family:
     "Helvetica Now Display", "Inter Variable", "Helvetica Neue", Helvetica,
     Arial, sans-serif;
@@ -54,6 +55,8 @@ html {
 }
 body {
   margin: 0;
+  background: var(--gutter);
+  color: var(--ink);
 }
 button,
 a {
